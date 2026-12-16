@@ -1,3 +1,9 @@
-Delphi v2.1.16695
+Delphi v2.1.17561
 
-- Fix Unix TCP support (broken in previous build)
+- Add function to update TLS certificate on VirtualHub-V2
+- Update YAPI::DownloadHostCertificate to return only the root CA certificate
+- Embed trusted root certificate
+- Fix missing "WPA:" prefix in YWireless::joinNetwork method
+- Fix inconsistent get_frendlyName method
+- Fix set_XXX methods that were not correctly escaping the space character
+- Fix chunk decoding

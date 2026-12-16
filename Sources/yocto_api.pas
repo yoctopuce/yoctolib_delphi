@@ -1,6 +1,6 @@
 {*********************************************************************
  *
- * $Id: yocto_api.pas version 2.1.16695 (build 76695) $
+ * $Id: yocto_api.pas version 2.1.17561 (build 77561) $
  *
  * High-level programming interface, common to all modules
  *
@@ -129,7 +129,7 @@ const
   Y_DETECT_ALL : integer = (Y_DETECT_USB or Y_DETECT_NET);
 
   YOCTO_API_VERSION_STR     = '2.1';
-  YOCTO_API_BUILD_NO        = '76695';
+  YOCTO_API_BUILD_NO        = '77561';
   YOCTO_DEFAULT_PORT        = 4444;
   YOCTO_VENDORID            = $24e0;
   YOCTO_DEVID_FACTORYBOOT   = 1;
@@ -404,7 +404,7 @@ type
     function  HTTPRequest(request :string ; var buffer : TByteArray; var   errmsg:string) : YRETCODE; overload;
     function  HTTPRequest(request :TByteArray ; var buffer : TByteArray; var   errmsg:string) : YRETCODE; overload;
     function  requestAPI(var apires:TJsonParser;var errmsg:string):YRETCODE;
-    procedure clearCache();
+    procedure clearCache(clearSubpath:boolean);
     function  getFunctions(var functions:tlist; var errmsg:string):YRETCODE;
     destructor Destroy();override;
   end;
@@ -3234,7 +3234,7 @@ end;
     ///   This delay impacts only the YoctoHubs and VirtualHub
     ///   which are accessible through the network. By default, this delay is of 20000 milliseconds,
     ///   but depending on your network you may want to change this delay,
-    ///   gor example if your network infrastructure is based on a GSM connection.
+    ///   for example if your network infrastructure is based on a GSM connection.
     /// </para>
     /// <para>
     /// </para>
@@ -5082,7 +5082,7 @@ end;
     ///   This delay impacts only the YoctoHubs and VirtualHub
     ///   which are accessible through the network. By default, this delay is of 20000 milliseconds,
     ///   but depending on your network you may want to change this delay,
-    ///   gor example if your network infrastructure is based on a GSM connection.
+    ///   for example if your network infrastructure is based on a GSM connection.
     /// </para>
     /// <para>
     /// </para>
@@ -5889,6 +5889,8 @@ type
   function _yapiFloatToStr(value:double):string;
   function _stringSplit(str :String; delimiter :Char):TStringArray;
   function _atoi(val:string):integer;
+  function _ystrcmp(const A, B: string): Integer;
+  procedure _insertIntoArray(var Arr: TStringArray; const Value: String; Index: Integer);
   function _bincrc(content:TByteArray; ofs:integer; len:integer):integer;
   function _bytesToHexStr(bytes: TByteArray; ofs:integer; len:integer):string;
   function _hexStrToBin(hex_str:string):TByteArray;
@@ -6823,6 +6825,30 @@ var
         end;
     end;
 
+  function _ystrcmp(const A, B: string): Integer;
+  begin
+    if A = B then
+      Result := 0
+    else if A < B then
+      Result := -1
+    else
+      Result := 1;
+  end;
+
+
+  procedure _insertIntoArray(var Arr: TStringArray; const Value: string; Index: Integer);
+  var
+    Len, i: Integer;
+  begin
+    Len := Length(Arr);
+    if (Index < 0) or (Index > Len) then
+      raise EArgumentOutOfRangeException.Create('Index invalide');
+    SetLength(Arr, Len + 1);
+    for i := Len downto Index + 1 do
+      Arr[i] := Arr[i - 1];
+    Arr[Index] := Value;
+  end;
+
   function _bincrc(content:TByteArray; ofs:integer; len:integer):integer;
     var
       res:u64;
@@ -7034,7 +7060,7 @@ var
       apidate : string;
     begin
       yapiGetAPIVersion(version, apidate);
-      yGetAPIVersion:=  '2.1.16695 (' + version + ')';
+      yGetAPIVersion:=  '2.1.17561 (' + version + ')';
     end;
 
 
@@ -8138,7 +8164,7 @@ var
         while i <= length(changeval) do
           begin
             c := changeval[i];
-            if (c<' ') or ((c>#122) and (c<>'~')) or (c='"') or (c='%') or (c='&') or
+            if (c<=' ') or ((c>#122) and (c<>'~')) or (c='"') or (c='%') or (c='&') or
             (c='+') or (c='<') or (c='=') or (c='>') or (c='\') or (c='^') or (c = '`')
             then
               begin
@@ -8848,14 +8874,16 @@ var
       retcode: YRETCODE;
       fundesc : YFUN_DESCR;
       moddesc : YFUN_DESCR;
-      devdesc:YDEV_DESCR ;
-      funcName,funcVal:string ;
-      errmsg : string      ;
-      snum:string;
-      funcid:string;
-      errbuff:string;
-      friendMod:string;
-      friendFun:string;
+      devdesc : YDEV_DESCR ;
+      funcName : string ;
+      dummy : string;
+      dummy2 : string;
+      errmsg : string;
+      snum : string;
+      funcid : string;
+      errbuff : string;
+      friendly : string;
+      mod_name : string;
     begin
       errmsg:='';
       // Resolve the function name
@@ -8866,7 +8894,7 @@ var
           get_friendlyName:=  Y_FRIENDLYNAME_INVALID;
           exit;
         end;
-      retcode:=yapiGetFunctionInfo(fundesc, devdesc, snum, funcid, funcName,funcVal,errbuff) ;
+      retcode:=yapiGetFunctionInfo(fundesc, devdesc, snum, funcid, funcName,dummy,errbuff) ;
       if(YISERR(retcode)) then
         begin
           errmsg := errbuff;
@@ -8874,10 +8902,6 @@ var
           get_friendlyName := Y_FRIENDLYNAME_INVALID;
           exit;
         end;
-      if (funcName <> '') then
-        friendFun :=funcName
-      else
-        friendFun := funcid;
       moddesc:= yapiGetFunction('Module', snum, errmsg);
       if(YISERR(moddesc)) then
         begin
@@ -8885,7 +8909,7 @@ var
           get_friendlyName:=  Y_FRIENDLYNAME_INVALID;
           exit;
         end;
-      retcode:=yapiGetFunctionInfo(moddesc, devdesc, snum, funcid, funcName,funcVal,errbuff) ;
+      retcode:=yapiGetFunctionInfo(moddesc, devdesc, snum, dummy, mod_name, dummy2, errbuff) ;
       if(YISERR(retcode)) then
         begin
           errmsg := errbuff;
@@ -8893,11 +8917,17 @@ var
           get_friendlyName := Y_FRIENDLYNAME_INVALID;
           exit;
         end;
-      if (funcName <> '') then
-        friendMod :=funcName
+
+      if (mod_name <> '') then
+        friendly := mod_name + '.'
       else
-        friendMod := snum;
-      get_friendlyName := friendMod+'.'+friendFun;
+        friendly := snum + '.';
+
+      if (funcName <> '') then
+        friendly := friendly + funcName
+      else
+        friendly := friendly + funcid;
+      get_friendlyName := friendly;
     end;
 
 
@@ -9165,7 +9195,7 @@ var
       res := _getDevice(dev, errmsg);
       if(YISERR(res))  then
         exit;
-      dev.clearCache();
+      dev.clearCache(false);
       if (_cacheExpiration <> 0) then
         _cacheExpiration := yGetTickCount();
     end;
@@ -9625,11 +9655,15 @@ var
       result:= YAPI_SUCCESS;
     end;
 
-    procedure TYDevice.clearCache();
+    procedure TYDevice.clearCache(clearSubpath:boolean);
       begin
-        if assigned(_cacheJson) then _cacheJson.free();
-        _cacheJson := nil;
         _cacheStamp := 0;
+        if (clearSubpath) then
+          begin
+            if assigned(_cacheJson) then _cacheJson.free();
+            _cacheJson := nil;
+            _subpathinit := false;
+          end;
       end;
 
     function TYDevice.getFunctions(var  functions:tlist; var errmsg:string):YRETCODE;
@@ -11695,9 +11729,9 @@ var
           exit;
         end;
       if (funcName <> '') then
-        get_friendlyName := funcName
+        get_friendlyName := funcName + '.module'
       else
-        get_friendlyName := snum;
+        get_friendlyName := snum + '.module';
     end;
 
 

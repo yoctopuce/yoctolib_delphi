@@ -1,6 +1,6 @@
 {*********************************************************************
  *
- * $Id: yocto_wireless.pas version 2.1.16695 (build 76695) $
+ * $Id: yocto_wireless.pas version 2.1.17561 (build 77561) $
  *
  * Implements yFindWireless(), the high-level API for Wireless functions
  *
@@ -905,9 +905,37 @@ implementation
 
 
   function TYWireless.joinNetwork(ssid: string; securityKey: string):LongInt;
+    var
+      klen : LongInt;
+      typ : string;
+      tmp : string;
     begin
-      result := self.set_wlanConfig('INFRA:'+ssid+'\'+securityKey);
-      exit;
+      klen := Length(securityKey);
+      if klen >= 44 and klen <=60 then
+        begin
+          //obfuscated key
+          result := self.set_wlanConfig('INFRA:'+ssid+'\'+securityKey);
+          exit;
+        end
+      else
+        begin
+          typ := 'WPA:';
+          if klen > 4 then
+            begin
+              tmp := Copy(securityKey, 0 + 1, 4);
+              if (tmp = 'WPA:') then
+                begin
+                  securityKey := Copy(securityKey, 4 + 1, klen);
+                end;
+              if (tmp = 'WEP:') then
+                begin
+                  securityKey := Copy(securityKey, 4 + 1, klen);
+                  typ := 'WEP:';
+                end;
+            end;
+          result := self.set_wlanConfig('INFRA:'+ssid+'\'+typ+''+securityKey);
+          exit;
+        end;
     end;
 
 

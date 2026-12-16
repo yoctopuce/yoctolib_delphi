@@ -1,6 +1,6 @@
 {*********************************************************************
  *
- *  $Id: yocto_temperature.pas version 2.1.16695 (build 76695) $
+ *  $Id: yocto_temperature.pas version 2.1.17561 (build 77561) $
  *
  *  Implements yFindTemperature(), the high-level API for Temperature functions
  *
@@ -70,6 +70,7 @@ const Y_SENSORTYPE_RES_INTERNAL = 14;
 const Y_SENSORTYPE_IR = 15;
 const Y_SENSORTYPE_RES_PT1000 = 16;
 const Y_SENSORTYPE_CHANNEL_OFF = 17;
+const Y_SENSORTYPE_TYPE_C = 18;
 const Y_SENSORTYPE_INVALID = -1;
 const Y_SIGNALVALUE_INVALID           = YAPI_INVALID_DOUBLE;
 const Y_SIGNALUNIT_INVALID            = YAPI_INVALID_STRING;
@@ -167,8 +168,8 @@ type
     ///   <c>YTemperature.SENSORTYPE_PT100_2WIRES</c>, <c>YTemperature.SENSORTYPE_RES_OHM</c>,
     ///   <c>YTemperature.SENSORTYPE_RES_NTC</c>, <c>YTemperature.SENSORTYPE_RES_LINEAR</c>,
     ///   <c>YTemperature.SENSORTYPE_RES_INTERNAL</c>, <c>YTemperature.SENSORTYPE_IR</c>,
-    ///   <c>YTemperature.SENSORTYPE_RES_PT1000</c> and <c>YTemperature.SENSORTYPE_CHANNEL_OFF</c>
-    ///   corresponding to the temperature sensor type
+    ///   <c>YTemperature.SENSORTYPE_RES_PT1000</c>, <c>YTemperature.SENSORTYPE_CHANNEL_OFF</c> and
+    ///   <c>YTemperature.SENSORTYPE_TYPE_C</c> corresponding to the temperature sensor type
     /// </returns>
     /// <para>
     ///   On failure, throws an exception or returns <c>YTemperature.SENSORTYPE_INVALID</c>.
@@ -198,8 +199,8 @@ type
     ///   <c>YTemperature.SENSORTYPE_PT100_2WIRES</c>, <c>YTemperature.SENSORTYPE_RES_OHM</c>,
     ///   <c>YTemperature.SENSORTYPE_RES_NTC</c>, <c>YTemperature.SENSORTYPE_RES_LINEAR</c>,
     ///   <c>YTemperature.SENSORTYPE_RES_INTERNAL</c>, <c>YTemperature.SENSORTYPE_IR</c>,
-    ///   <c>YTemperature.SENSORTYPE_RES_PT1000</c> and <c>YTemperature.SENSORTYPE_CHANNEL_OFF</c>
-    ///   corresponding to the temperature sensor type
+    ///   <c>YTemperature.SENSORTYPE_RES_PT1000</c>, <c>YTemperature.SENSORTYPE_CHANNEL_OFF</c> and
+    ///   <c>YTemperature.SENSORTYPE_TYPE_C</c> corresponding to the temperature sensor type
     /// </param>
     /// <para>
     /// </para>

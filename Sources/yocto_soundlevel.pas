@@ -1,6 +1,6 @@
 {*********************************************************************
  *
- *  $Id: yocto_soundlevel.pas version 2.1.16695 (build 76695) $
+ *  $Id: yocto_soundlevel.pas version 2.1.17561 (build 77561) $
  *
  *  Implements yFindSoundLevel(), the high-level API for SoundLevel functions
  *
